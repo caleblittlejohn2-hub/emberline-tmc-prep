@@ -1174,16 +1174,14 @@ async function sendVentus(){
   scrollChat();
 
   try{
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        system:`You are Dr. Ventus, a highly knowledgeable AI clinical mentor specializing in respiratory therapy, mechanical ventilation, and NBRC TMC exam preparation. You are concise, clinically precise, and always connect your answers to practical RT application and exam relevance. Format responses clearly — use short paragraphs or numbered steps when appropriate. Avoid generic disclaimers. Speak as a respected clinical educator who has worked at the bedside.`,
-        messages:VENTUS_HISTORY.slice(-20)  // keep last 20 turns max
-      })
-    });
+const resp=await fetch('https://rqytpqaswofdwhmsaykn.supabase.co/functions/v1/ventus',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+messages:VENTUS_HISTORY.slice(-20)
+})
+});
+
 
     document.getElementById('typing-indicator')?.remove();
 
