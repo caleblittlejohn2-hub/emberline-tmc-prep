@@ -476,12 +476,14 @@ input,textarea,select{font-family:'Outfit',sans-serif;cursor:none}
   <div id="quiz-setup" class="fade-up">
     <div class="q-toolbar">
       <select id="domain-filter" onchange="loadQuestion()">
-        <option value="">All Domains</option>
-        <option value="Patient Data Evaluation">Patient Data Evaluation</option>
-        <option value="Troubleshooting & Quality Control">Troubleshooting & QC</option>
-        <option value="Equipment Management">Equipment Management</option>
-        <option value="Therapeutic Procedures">Therapeutic Procedures</option>
-        <option value="Infection Control">Infection Control</option>
+<select id="domain-filter" onchange="loadQuestion()">
+<option value="">All Domains</option>
+<option value="patient_data">Patient Data Evaluation</option>
+<option value="troubleshooting">Troubleshooting & QC</option>
+<option value="equipment">Equipment Management</option>
+<option value="therapy">Therapeutic Procedures</option>
+<option value="infection">Infection Control</option>
+</select>
       </select>
       <select id="difficulty-filter" onchange="loadQuestion()">
         <option value="">All Difficulty</option>
