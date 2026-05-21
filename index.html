@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMC Prep — Emberline World | AI-Powered NBRC Exam Preparation</title>
+<meta name="description" content="The most advanced TMC exam preparation platform ever built. AI-native, clinician-authored, designed for Respiratory Therapists pursuing NBRC certification.">
+<meta property="og:title" content="TMC Prep — Emberline World">
+<meta property="og:description" content="AI-powered NBRC TMC exam preparation. Built by clinicians, for clinicians.">
+<meta property="og:url" content="https://tmcprep.emberlineworld.com">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#03060e;
+  --deep:#060c1a;
+  --surface:rgba(255,255,255,0.032);
+  --glass:rgba(6,12,26,0.88);
+  --teal:#0BBFB8;
+  --teal-l:#40DDD6;
+  --teal-d:#078880;
+  --teal-glow:rgba(11,191,184,0.22);
+  --ember:#E8622A;
+  --ember-l:#FF8050;
+  --gold:#D4A83C;
+  --gold-l:#F0C860;
+  --t1:#FFFFFF;
+  --t2:#DCE8F8;
+  --t3:#8BA8C8;
+  --t4:rgba(139,168,200,0.4);
+  --border:rgba(255,255,255,0.07);
+  --border-l:rgba(11,191,184,0.22);
+  --nav-h:68px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--t2);font-family:'Outfit',sans-serif;font-weight:300;overflow-x:hidden;-webkit-font-smoothing:antialiased;cursor:none}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;color:var(--t1);line-height:1.15}
+p{line-height:1.85;font-weight:300}
+a{color:inherit;text-decoration:none}
+button{cursor:none;font-family:'Outfit',sans-serif}
+input,textarea,select{font-family:'Outfit',sans-serif;cursor:none}
+
+/* CURSOR */
+#cdot{position:fixed;z-index:9999;width:5px;height:5px;background:var(--teal);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--teal)}
+#cring{position:fixed;z-index:9998;width:28px;height:28px;border:1px solid rgba(11,191,184,0.4);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .15s,height .15s,border-color .15s}
+
+/* GRAIN */
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:200px;mix-blend-mode:overlay}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:800;background:rgba(3,6,14,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 3rem;gap:2rem}
+.nav-brand{display:flex;flex-direction:column;margin-right:auto}
+.nav-brand .mark{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--t1);font-weight:600;letter-spacing:.01em}
+.nav-brand .mark span{color:var(--teal)}
+.nav-brand .sub{font-family:'DM Mono',monospace;font-size:.48rem;letter-spacing:.24em;color:var(--teal);text-transform:uppercase;margin-top:.1rem}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);transition:color .2s}
+.nav-links a:hover{color:var(--teal-l)}
+.btn-nav{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.45rem 1.2rem;border-radius:2px;border:1px solid var(--border-l);color:var(--teal-l);background:transparent;transition:all .2s}
+.btn-nav:hover{background:rgba(11,191,184,0.08);border-color:var(--teal)}
+.btn-nav-fill{background:linear-gradient(135deg,var(--teal-d),var(--teal));color:var(--void);border:none}
+.btn-nav-fill:hover{opacity:.9;transform:translateY(-1px)}
+@media(max-width:768px){.nav-links{display:none}}
+
+/* HERO */
+.hero{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--nav-h) + 4rem) 2rem 6rem}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(11,191,184,0.06) 0%,transparent 70%);pointer-events:none}
+.hero-kicker{display:inline-flex;align-items:center;gap:.8rem;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.32em;text-transform:uppercase;color:var(--teal);margin-bottom:2rem;opacity:0;animation:rise .8s .1s ease forwards}
+.hero-kicker::before,.hero-kicker::after{content:'';display:inline-block;width:20px;height:1px;background:var(--teal);opacity:.6}
+.hero-h1{font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(3.4rem,8.5vw,8rem);line-height:.92;letter-spacing:-.02em;color:var(--t1);opacity:0;animation:rise 1.2s .3s cubic-bezier(.16,1,.3,1) forwards;text-shadow:0 4px 60px rgba(11,191,184,0.15)}
+.hero-h1 em{font-style:italic;color:var(--teal-l)}
+.hero-h1 .ember{color:var(--ember-l)}
+.hero-sub{font-size:clamp(.92rem,1.5vw,1.05rem);color:var(--t3);font-weight:300;max-width:540px;margin:2.2rem auto 0;line-height:1.9;opacity:0;animation:rise 1s .6s ease forwards}
+.hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.8rem;opacity:0;animation:rise .8s .9s ease forwards}
+.hero-stats{display:flex;gap:3rem;justify-content:center;flex-wrap:wrap;margin-top:4rem;padding-top:3rem;border-top:1px solid var(--border);opacity:0;animation:rise .8s 1.1s ease forwards}
+.stat-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:600;color:var(--teal-l);line-height:1}
+.stat-label{font-family:'DM Mono',monospace;font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t4);margin-top:.35rem}
+
+/* BUTTONS */
+.btn-primary{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 2.4rem;background:linear-gradient(135deg,var(--teal-d),var(--teal),var(--teal-l));color:var(--void);font-family:'DM Mono',monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;border:none;border-radius:2px;transition:all .3s;font-weight:500}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(11,191,184,0.3)}
+.btn-secondary{display:inline-flex;align-items:center;gap:.6rem;padding:.88rem 2.4rem;background:transparent;color:var(--ember-l);font-family:'DM Mono',monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;border:1px solid rgba(232,98,42,0.3);border-radius:2px;transition:all .3s}
+.btn-secondary:hover{background:rgba(232,98,42,0.06);border-color:var(--ember);transform:translateY(-2px)}
+
+/* SECTIONS */
+section{position:relative;z-index:10;padding:6rem 4rem}
+.section-label{font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin-bottom:1rem;display:flex;align-items:center;gap:.75rem}
+.section-label::before{content:'';display:inline-block;width:20px;height:1px;background:var(--teal)}
+.section-title{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(1.8rem,3.5vw,2.8rem);color:var(--t1);margin-bottom:1.2rem}
+.section-sub{font-size:.96rem;color:var(--t3);max-width:520px;line-height:1.9}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3.5rem}
+.feature-card{background:var(--glass);border:1px solid var(--border);border-radius:4px;backdrop-filter:blur(16px);padding:2rem;transition:all .25s}
+.feature-card:hover{border-color:var(--border-l);transform:translateY(-4px);box-shadow:0 16px 48px rgba(11,191,184,0.08)}
+.feature-icon{font-size:1.5rem;margin-bottom:1.2rem}
+.feature-num{font-family:'DM Mono',monospace;font-size:.48rem;letter-spacing:.2em;color:var(--teal);text-transform:uppercase;margin-bottom:.6rem}
+.feature-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--t1);margin-bottom:.75rem;font-weight:600}
+.feature-desc{font-size:.84rem;color:var(--t3);line-height:1.8}
+
+/* DOMAINS */
+.domains-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:3rem}
+.domain-card{background:var(--glass);border:1px solid var(--border);border-radius:4px;padding:1.5rem 1.25rem;text-align:center;transition:all .25s;cursor:none}
+.domain-card:hover{border-color:var(--border-l);background:rgba(11,191,184,0.04)}
+.domain-icon{font-size:1.6rem;margin-bottom:.75rem}
+.domain-name{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--t2);margin-bottom:.4rem}
+.domain-count{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--teal-l)}
+.domain-label{font-family:'DM Mono',monospace;font-size:.44rem;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);margin-top:.2rem}
+
+/* VENTUS DEMO */
+.ventus-demo{background:var(--glass);border:1px solid var(--border-l);border-radius:6px;backdrop-filter:blur(20px);padding:2rem;max-width:680px;margin:3rem auto 0}
+.ventus-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.ventus-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.ventus-name{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal)}
+.chat-bubble{border-radius:4px;padding:1rem 1.25rem;margin-bottom:.75rem;font-size:.86rem;line-height:1.75}
+.chat-user{background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--t3);text-align:right}
+.chat-ventus{background:rgba(11,191,184,0.06);border:1px solid var(--border-l);color:var(--t2)}
+.chat-ventus strong{color:var(--teal-l);font-weight:500}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-top:3rem;max-width:900px;margin-left:auto;margin-right:auto}
+.plan-card{background:var(--glass);border:1px solid var(--border);border-radius:4px;backdrop-filter:blur(16px);padding:2rem 1.75rem;transition:all .25s;position:relative}
+.plan-card.featured{border-color:var(--border-l);box-shadow:0 0 40px rgba(11,191,184,0.08)}
+.plan-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:.44rem;letter-spacing:.18em;text-transform:uppercase;padding:.25rem .8rem;background:linear-gradient(135deg,var(--teal-d),var(--teal));color:var(--void);border-radius:0 0 3px 3px;white-space:nowrap}
+.plan-name{font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:.6rem}
+.plan-price{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:600;color:var(--t1);line-height:1}
+.plan-price span{font-size:.82rem;color:var(--t4);font-family:'Outfit',sans-serif;font-weight:300}
+.plan-note{font-size:.76rem;color:var(--t4);margin-top:.35rem;margin-bottom:1.5rem;min-height:1.2rem}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:.65rem;margin-bottom:1.75rem}
+.plan-features li{font-size:.82rem;color:var(--t3);display:flex;align-items:flex-start;gap:.6rem}
+.plan-features li::before{content:'✦';color:var(--teal);font-size:.6rem;margin-top:.18rem;flex-shrink:0}
+.plan-features li.off{color:var(--t4)}
+.plan-features li.off::before{color:var(--t4);content:'—'}
+
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:.65rem;transition:border-color .2s}
+.faq-item:hover{border-color:var(--border-l)}
+.faq-q{width:100%;text-align:left;padding:1.2rem 1.5rem;background:var(--glass);border:none;color:var(--t1);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:400;display:flex;justify-content:space-between;align-items:center;gap:1rem;backdrop-filter:blur(12px)}
+.faq-q .icon{color:var(--teal-l);font-size:1.1rem;flex-shrink:0;transition:transform .2s}
+.faq-a{display:none;padding:1.2rem 1.5rem;font-size:.86rem;color:var(--t3);line-height:1.85;background:rgba(6,12,26,0.5)}
+
+/* NEWSLETTER */
+.nl-form{display:flex;gap:.75rem;max-width:460px;margin-top:1.5rem;flex-wrap:wrap}
+.nl-form input{flex:1;min-width:200px;padding:.75rem 1rem;background:var(--glass);border:1px solid var(--border);border-radius:2px;color:var(--t1);font-size:.86rem;outline:none;transition:border-color .2s}
+.nl-form input:focus{border-color:var(--teal)}
+.nl-form input::placeholder{color:var(--t4)}
+.nl-msg{font-size:.78rem;margin-top:.5rem;min-height:1rem}
+.nl-msg.success{color:var(--teal)}
+.nl-msg.error{color:var(--ember-l)}
+
+/* INSTITUTION */
+.inst-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.inst-form .full{grid-column:1/-1}
+.form-group label{display:block;font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--t4);margin-bottom:.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.7rem 1rem;background:var(--glass);border:1px solid var(--border);border-radius:2px;color:var(--t1);font-size:.86rem;outline:none;transition:border-color .2s;backdrop-filter:blur(12px)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal)}
+.form-group select option{background:var(--deep)}
+.form-msg{font-size:.78rem;margin-top:.75rem;min-height:1rem}
+.form-msg.success{color:var(--teal)}
+.form-msg.error{color:var(--ember-l)}
+.btn-submit{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:.8rem 2rem;background:linear-gradient(135deg,var(--teal-d),var(--teal));color:var(--void);border:none;border-radius:2px;margin-top:1rem;transition:all .2s;font-weight:500}
+.btn-submit:hover{opacity:.9;transform:translateY(-1px)}
+
+/* FOOTER */
+footer{position:relative;z-index:10;padding:4rem;border-top:1px solid var(--border);background:rgba(3,6,14,0.95)}
+.footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;max-width:1100px;margin:0 auto}
+.footer-brand .mark{font-family:'Playfair Display',serif;font-size:1rem;color:var(--t1);font-weight:600}
+.footer-brand .mark span{color:var(--teal)}
+.footer-brand .sub{font-family:'DM Mono',monospace;font-size:.48rem;letter-spacing:.22em;color:var(--teal);margin-top:.3rem;text-transform:uppercase}
+.footer-brand p{font-size:.8rem;color:var(--t4);margin-top:1rem;line-height:1.7;max-width:260px}
+.footer-col h4{font-family:'DM Mono',monospace;font-size:.48rem;letter-spacing:.22em;text-transform:uppercase;color:var(--t4);margin-bottom:1.2rem}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.footer-col ul a{font-size:.8rem;color:var(--t3);transition:color .2s}
+.footer-col ul a:hover{color:var(--teal-l)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;margin-top:2.5rem;border-top:1px solid var(--border);font-size:.68rem;color:var(--t4);max-width:1100px;margin-left:auto;margin-right:auto}
+
+/* ANIMATIONS */
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  section{padding:4rem 1.5rem}
+  .features-grid,.domains-grid,.pricing-grid{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .inst-form{grid-template-columns:1fr}
+  .hero-stats{gap:2rem}
+}
+</style>
+</head>
+<body>
+
+<div id="cdot"></div>
+<div id="cring"></div>
+<div id="grain"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="mark">TMC <span>Prep</span></div>
+    <div class="sub">Emberline World</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#platform">Platform</a></li>
+    <li><a href="#domains">Domains</a></li>
+    <li><a href="#ventus">Dr. Ventus</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#institution">Institutions</a></li>
+  </ul>
+  <button class="btn-nav" onclick="window.location.href='auth.html'">Sign In</button>
+  <button class="btn-nav btn-nav-fill" onclick="window.location.href='auth.html'">Start Free →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-kicker">NBRC — TMC Exam Preparation</div>
+  <h1 class="hero-h1">
+    Pass the <em>TMC.</em><br>
+    The first <span class="ember">time.</span>
+  </h1>
+  <p class="hero-sub">AI-native NBRC exam preparation built by a licensed Respiratory Therapist. 267+ clinician-authored questions across all five TMC domains. Dr. Ventus available 24/7.</p>
+  <div class="hero-ctas">
+    <button class="btn-primary" onclick="window.location.href='auth.html'">Start Preparing Free →</button>
+    <button class="btn-secondary" onclick="document.getElementById('platform').scrollIntoView({behavior:'smooth'})">See The Platform ✦</button>
+  </div>
+  <div class="hero-stats">
+    <div style="text-align:center">
+      <div class="stat-num">267+</div>
+      <div class="stat-label">Practice Questions</div>
+    </div>
+    <div style="text-align:center">
+      <div class="stat-num">5</div>
+      <div class="stat-label">NBRC Domains</div>
+    </div>
+    <div style="text-align:center">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">AI Mentor Access</div>
+    </div>
+    <div style="text-align:center">
+      <div class="stat-num">CRT</div>
+      <div class="stat-label">Clinician-Authored</div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM FEATURES -->
+<section id="platform" style="background:rgba(6,12,26,0.5)">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label fade-up">The Platform</div>
+    <h2 class="section-title fade-up">Everything you need.<br><em style="font-style:italic;color:var(--teal-l)">Nothing you don't.</em></h2>
+    <p class="section-sub fade-up">Built from the ground up for RT candidates. Not a PDF, not a question dump. A living system that targets your weaknesses and closes them before exam day.</p>
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-num">01</div>
+        <div class="feature-title">Adaptive Practice Engine</div>
+        <p class="feature-desc">267+ NBRC TMC-caliber questions across all five domains. Growing weekly. The system learns your weak spots and targets them until they become strengths.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-num">02</div>
+        <div class="feature-title">Dr. Ventus — AI Mentor</div>
+        <p class="feature-desc">Your personal AI tutor trained on RT clinical knowledge. Ask anything. Get precise explanations. Understand the why behind every answer, not just the what.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📊</div>
+        <div class="feature-num">03</div>
+        <div class="feature-title">Performance Analytics</div>
+        <p class="feature-desc">Track your accuracy by domain, difficulty, and subdomain. Know exactly where you stand across all five NBRC content areas before you sit the real exam.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🎓</div>
+        <div class="feature-num">04</div>
+        <div class="feature-title">Clinical Pearls</div>
+        <p class="feature-desc">Every question includes a clinical pearl — the insight an experienced RT would know that makes the concept stick. Not just correct answers, but clinical reasoning.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🔄</div>
+        <div class="feature-num">05</div>
+        <div class="feature-title">Study Sessions</div>
+        <p class="feature-desc">Timed and untimed practice modes. Domain-specific drilling, shuffle mode, and session tracking to simulate real exam conditions.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📡</div>
+        <div class="feature-num">06</div>
+        <div class="feature-title">Classroom Mode</div>
+        <p class="feature-desc">For RT programs and educators — manage student cohorts, track aggregate performance, and align practice to your curriculum with bulk licensing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOMAINS -->
+<section id="domains">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label fade-up">NBRC Content Areas</div>
+    <h2 class="section-title fade-up">All five TMC domains.<br><em style="font-style:italic;color:var(--teal-l)">Mastered systematically.</em></h2>
+    <div class="domains-grid">
+      <div class="domain-card fade-up">
+        <div class="domain-icon">💊</div>
+        <div class="domain-name">Therapeutic Procedures</div>
+        <div class="domain-count">81</div>
+        <div class="domain-label">Questions</div>
+      </div>
+      <div class="domain-card fade-up">
+        <div class="domain-icon">📋</div>
+        <div class="domain-name">Patient Data Evaluation</div>
+        <div class="domain-count">66</div>
+        <div class="domain-label">Questions</div>
+      </div>
+      <div class="domain-card fade-up">
+        <div class="domain-icon">🔧</div>
+        <div class="domain-name">Troubleshooting & QC</div>
+        <div class="domain-count">56</div>
+        <div class="domain-label">Questions</div>
+      </div>
+      <div class="domain-card fade-up">
+        <div class="domain-icon">🫁</div>
+        <div class="domain-name">Equipment Management</div>
+        <div class="domain-count">54</div>
+        <div class="domain-label">Questions</div>
+      </div>
+      <div class="domain-card fade-up">
+        <div class="domain-icon">🛡️</div>
+        <div class="domain-name">Infection Control</div>
+        <div class="domain-count">10</div>
+        <div class="domain-label">Questions</div>
+      </div>
+    </div>
+    <p style="text-align:center;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--t4);margin-top:1.5rem;">Growing weekly — new questions added every session</p>
+  </div>
+</section>
+
+<!-- DR. VENTUS -->
+<section id="ventus" style="background:rgba(6,12,26,0.6)">
+  <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center">
+    <div>
+      <div class="section-label fade-up">AI Mentor</div>
+      <h2 class="section-title fade-up">Your AI tutor.<br><em style="font-style:italic;color:var(--teal-l)">Available always.</em></h2>
+      <p class="section-sub fade-up" style="margin-bottom:1.5rem">Dr. Ventus isn't a chatbot. It's a clinical educator trained on RT knowledge and NBRC exam patterns. It explains your wrong answers, builds concepts from the ground up, and generates targeted sessions on your exact weak points.</p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.75rem;" class="fade-up">
+        <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.86rem;color:var(--t3)"><span style="color:var(--teal);margin-top:.1rem">✦</span>Answers complex NBRC questions with clinical depth</li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.86rem;color:var(--t3)"><span style="color:var(--teal);margin-top:.1rem">✦</span>Identifies your reasoning errors, not just wrong answers</li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.86rem;color:var(--t3)"><span style="color:var(--teal);margin-top:.1rem">✦</span>Generates targeted drills on specific weak domains</li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.86rem;color:var(--t3)"><span style="color:var(--teal);margin-top:.1rem">✦</span>Available at 2 AM the week before your exam</li>
+        <li style="display:flex;align-items:flex-start;gap:.75rem;font-size:.86rem;color:var(--t3)"><span style="color:var(--teal);margin-top:.1rem">✦</span>Speaks to you like a clinical colleague, not a textbook</li>
+      </ul>
+      <button class="btn-primary" style="margin-top:2rem" onclick="window.location.href='auth.html'">Meet Dr. Ventus →</button>
+    </div>
+    <div class="fade-up">
+      <div class="ventus-demo">
+        <div class="ventus-header">
+          <div class="ventus-dot"></div>
+          <div class="ventus-name">Dr. Ventus — RT Mentor</div>
+          <div style="margin-left:auto;font-family:'DM Mono',monospace;font-size:.44rem;color:var(--t4);letter-spacing:.1em">ONLINE</div>
+        </div>
+        <div class="chat-bubble chat-user">A patient on VC ventilation has peak pressure 48, plateau 28. What's the issue?</div>
+        <div class="chat-bubble chat-ventus">Your peak-to-plateau gradient is <strong>20 cmH₂O</strong> — well above the normal threshold of 10. This pattern tells us the problem is <strong>increased airway resistance</strong>, not compliance. Plateau pressure reflects static compliance; the gradient reflects resistance. Think bronchospasm, secretion accumulation, or a kinked ETT. What would you do first?</div>
+        <div class="chat-bubble chat-user">Suction and check for bronchospasm?</div>
+        <div class="chat-bubble chat-ventus"><strong>Exactly right.</strong> That's the DOPE sequence — Displacement, Obstruction, Pneumothorax, Equipment. Always manually ventilate first to ensure the patient is safe while you troubleshoot. Want me to generate 10 pressure-plateau questions targeting this concept?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div style="max-width:960px;margin:0 auto;text-align:center">
+    <div class="section-label fade-up" style="justify-content:center">Simple Pricing</div>
+    <h2 class="section-title fade-up">Invest in your license.<br><em style="font-style:italic;color:var(--teal-l)">Pass the first time.</em></h2>
+    <p class="section-sub fade-up" style="margin:0 auto 1rem">One NBRC retake costs $190 and weeks of your life. TMC Prep Pro costs less per month than your daily coffee run.</p>
+    <div class="pricing-grid fade-up">
+      <!-- FREE -->
+      <div class="plan-card">
+        <div class="plan-name">Explorer</div>
+        <div class="plan-price">$0<span>/month</span></div>
+        <div class="plan-note">Forever free</div>
+        <ul class="plan-features">
+          <li>50 adaptive TMC questions</li>
+          <li>Domain performance overview</li>
+          <li>Basic session tracking</li>
+          <li class="off">Dr. Ventus AI</li>
+          <li class="off">Unlimited questions</li>
+          <li class="off">Clinical pearls</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="window.location.href='auth.html'">Start Free →</button>
+      </div>
+      <!-- PRO -->
+      <div class="plan-card featured">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price" id="pro-price-display">$19<span>/month</span></div>
+        <div class="plan-note" id="pro-save-note">Or $149/year — save $79</div>
+        <ul class="plan-features">
+          <li>Everything in Explorer</li>
+          <li>Unlimited practice questions</li>
+          <li>Dr. Ventus AI — full access</li>
+          <li>Clinical pearls on every question</li>
+          <li>Performance analytics by domain</li>
+          <li class="off">Classroom management</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="landingCheckout('pro')">Start Pro →</button>
+      </div>
+      <!-- CLASSROOM -->
+      <div class="plan-card">
+        <div class="plan-name">Classroom</div>
+        <div class="plan-price" id="class-price-display">$49<span>/month</span></div>
+        <div class="plan-note" id="class-save-note">Or $399/year — save $189</div>
+        <ul class="plan-features">
+          <li>Everything in Pro</li>
+          <li>Up to 30 student accounts</li>
+          <li>Admin progress dashboard</li>
+          <li>Cohort analytics & reporting</li>
+          <li>Curriculum alignment tools</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="landingCheckout('classroom')">Start Classroom →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:rgba(6,12,26,0.5)">
+  <div style="max-width:780px;margin:0 auto">
+    <div class="section-label fade-up">Common Questions</div>
+    <h2 class="section-title fade-up">Everything you need to <em style="font-style:italic;color:var(--teal-l)">know.</em></h2>
+    <div id="faq-list" style="margin-top:2.5rem"></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter" style="text-align:center">
+  <div style="max-width:560px;margin:0 auto">
+    <div class="section-label fade-up" style="justify-content:center">Weekly Intelligence</div>
+    <h2 class="section-title fade-up">RT Intel — Weekly prep insights.</h2>
+    <p class="section-sub fade-up" style="margin:0 auto 1rem">High-yield NBRC strategy, clinical pearls, and exam intelligence delivered every Friday. Read by RT candidates nationwide.</p>
+    <div class="nl-form fade-up" style="justify-content:center">
+      <input type="text" id="nl-name" placeholder="Your name">
+      <input type="email" id="nl-email" placeholder="Your email">
+      <button class="btn-primary" onclick="subscribeNewsletter()">Subscribe ✦</button>
+    </div>
+    <div class="nl-msg" id="nl-msg"></div>
+    <p style="font-size:.72rem;color:var(--t4);margin-top:.75rem">Every Friday. No fluff. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- INSTITUTION -->
+<section id="institution" style="background:rgba(6,12,26,0.5)">
+  <div style="max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start">
+    <div>
+      <div class="section-label fade-up">For Institutions</div>
+      <h2 class="section-title fade-up">Prepare your<br><em style="font-style:italic;color:var(--teal-l)">entire program.</em></h2>
+      <p class="section-sub fade-up" style="margin-bottom:2rem">RT programs, community colleges, and hospital education departments — bring TMC Prep to your students with institutional access, admin dashboards, and cohort analytics.</p>
+      <div style="display:flex;flex-direction:column;gap:1.5rem" class="fade-up">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--teal-l);font-weight:600">48h</div>
+          <div style="font-size:.82rem;color:var(--t3)">Response time on all institutional inquiries</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--teal-l);font-weight:600">Custom</div>
+          <div style="font-size:.82rem;color:var(--t3)">Bulk pricing, admin dashboards, curriculum alignment</div>
+        </div>
+      </div>
+    </div>
+    <div class="fade-up">
+      <div style="background:var(--glass);border:1px solid var(--border);border-radius:4px;padding:2rem;backdrop-filter:blur(16px)">
+        <div style="font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:1.5rem;">Institutional Inquiry</div>
+        <div class="inst-form">
+          <div class="form-group"><label>Contact Name</label><input type="text" id="inst-name" placeholder="Your name"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="inst-email" placeholder="you@institution.edu"></div>
+          <div class="form-group"><label>Institution</label><input type="text" id="inst-inst" placeholder="College or hospital name"></div>
+          <div class="form-group"><label>Estimated Students</label><input type="text" id="inst-students" placeholder="e.g. 25"></div>
+          <div class="form-group full"><label>Message</label><textarea id="inst-msg" rows="3" placeholder="Tell us about your RT program and what you're looking to accomplish"></textarea></div>
+        </div>
+        <button class="btn-submit" onclick="submitInstitution()">Submit Inquiry →</button>
+        <div class="form-msg" id="inst-msg-status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="mark">TMC <span>Prep</span></div>
+      <div class="sub">Emberline World</div>
+      <p>AI-powered NBRC TMC exam preparation built by a licensed Respiratory Therapist. For RT candidates who don't plan to fail.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="app.html">Practice Engine</a></li>
+        <li><a href="app.html">Dr. Ventus AI</a></li>
+        <li><a href="app.html">Performance Analytics</a></li>
+        <li><a href="app.html">Classroom</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <ul>
+        <li><a href="#newsletter">RT Intel Newsletter</a></li>
+        <li><a href="#platform">All Features</a></li>
+        <li><a href="#institution">Institutions</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Emberline</h4>
+      <ul>
+        <li><a href="https://emberlineworld.com">Emberline World</a></li>
+        <li><a href="https://emberlinegroup.org">Emberline Group</a></li>
+        <li><a href="https://imat.emberlinegroup.org">IMAT Prep</a></li>
+        <li><a href="https://nimbus.emberlineworld.com">Nimbus Aesthetics</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Emberline World · TMC Prep · All rights reserved</span>
+    <span style="color:var(--teal);font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.15em;">TMCPREP.EMBERLINEWORLD.COM</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* CURSOR */
+var dot = document.getElementById('cdot');
+var ring = document.getElementById('cring');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button').forEach(function(el){
+  el.addEventListener('mouseenter',function(){ring.style.width='40px';ring.style.height='40px';ring.style.borderColor='rgba(11,191,184,0.7)';});
+  el.addEventListener('mouseleave',function(){ring.style.width='28px';ring.style.height='28px';ring.style.borderColor='rgba(11,191,184,0.4)';});
+});
+
+/* SCROLL ANIMATIONS */
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); } });
+},{threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(function(el){ observer.observe(el); });
+
+/* SUPABASE */
+const SB_URL='https://rqytpqaswofdwhmsaykn.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxeXRwcWFzd29mZHdobXNheWtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5MTU5MzksImV4cCI6MjA4ODQ5MTkzOX0.vzsT4oWSxKoWzfDmw7SaCaImA6_SshYwuLA9_nmNHtg';
+let sb=null;
+try{if(typeof supabase!=='undefined')sb=supabase.createClient(SB_URL,SB_ANON);}catch(e){}
+
+/* NEWSLETTER */
+async function subscribeNewsletter(){
+  var email=document.getElementById('nl-email').value.trim();
+  var name=document.getElementById('nl-name').value.trim();
+  var msg=document.getElementById('nl-msg');
+  msg.className='nl-msg';
+  if(!email||!email.includes('@')){msg.textContent='Please enter a valid email.';msg.className='nl-msg error';return;}
+  try{
+    if(sb) await sb.from('tmc_subscribers').upsert({email,name:name||null,source:'tmc-site',status:'active'},{onConflict:'email'}).catch(()=>{});
+    msg.textContent='You\'re in. RT Intel lands every Friday. ✦';
+    msg.className='nl-msg success';
+    document.getElementById('nl-email').value='';
+    document.getElementById('nl-name').value='';
+  }catch(e){msg.textContent='Something went wrong. Try again.';msg.className='nl-msg error';}
+}
+
+/* INSTITUTION */
+async function submitInstitution(){
+  var name=document.getElementById('inst-name').value.trim();
+  var email=document.getElementById('inst-email').value.trim();
+  var inst=document.getElementById('inst-inst').value.trim();
+  var students=document.getElementById('inst-students').value.trim();
+  var message=document.getElementById('inst-msg').value.trim();
+  var status=document.getElementById('inst-msg-status');
+  status.className='form-msg';
+  if(!name||!email||!inst){status.textContent='Please fill in name, email, and institution.';status.className='form-msg error';return;}
+  try{
+    if(sb) await sb.from('inquiries').insert({name,email,message:'[TMC Institution] '+inst+' | Students: '+students+' | '+message,inquiry_type:'institution',source:'tmc-landing'});
+    status.textContent='Received. We\'ll be in touch within 48 hours. ✦';
+    status.className='form-msg success';
+  }catch(e){status.textContent='Something went wrong. Email us at tmc@mail.emberlineworld.com';status.className='form-msg error';}
+}
+
+/* CHECKOUT */
+async function landingCheckout(tier){
+  var planMap={pro:'pro',classroom:'classroom'};
+  var plan=planMap[tier];
+  var btn=event.target;
+  btn.textContent='Opening...';
+  btn.disabled=true;
+  try{
+    var res=await fetch('https://rqytpqaswofdwhmsaykn.supabase.co/functions/v1/tmc-stripe',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({plan:plan})
+    });
+    var data=await res.json();
+    if(data.url){window.location.href=data.url;}
+    else{alert('Checkout unavailable. Please sign up free and upgrade from inside the platform.');btn.textContent=tier==='pro'?'Start Pro →':'Start Classroom →';btn.disabled=false;}
+  }catch(e){alert('Checkout unavailable. Please sign up free and upgrade from inside the platform.');btn.textContent=tier==='pro'?'Start Pro →':'Start Classroom →';btn.disabled=false;}
+}
+
+/* FAQ */
+var faqs=[
+  {q:'What is the TMC exam?',a:'The Therapist Multiple Choice (TMC) exam is administered by the NBRC (National Board for Respiratory Care) and is required for Respiratory Therapist licensure. It tests knowledge across five clinical domains and is the primary pathway to CRT and RRT credentials.'},
+  {q:'How many questions are on the actual TMC exam?',a:'The TMC exam contains 160 multiple choice questions administered over 3 hours. Questions span all five NBRC content areas: Therapeutic Procedures, Patient Data Evaluation, Equipment, Troubleshooting & QC, and Infection Control.'},
+  {q:'What score do I need to pass?',a:'The TMC has two cut scores: a lower passing score that earns CRT credentials, and a higher passing score that makes you eligible to sit the Clinical Simulation Exam (CSE) for RRT credentials. The exact scores are determined by the NBRC and may vary slightly.'},
+  {q:'How is TMC Prep different from other question banks?',a:'TMC Prep was built by a licensed CRT and USAF veteran with clinical experience across multiple RT settings. Every question includes a clinical pearl — the reasoning a practicing RT would apply. This is not a PDF dump; it is an adaptive system with AI mentorship.'},
+  {q:'How often are new questions added?',a:'New questions are added weekly across all five domains. We are actively building toward 1,000+ questions. Every question is clinician-authored and NBRC-aligned.'},
+  {q:'Can I use TMC Prep for my entire RT class?',a:'Yes — the Classroom plan supports up to 30 student accounts with an admin dashboard for progress tracking. For larger programs or institutional partnerships, contact us directly at the Institutions section above.'},
+  {q:'Do I need any special software or apps?',a:'No. TMC Prep is fully browser-based and works on any device — laptop, tablet, or phone. No download required.'},
+  {q:'Can I cancel anytime?',a:'Yes. No contracts, no cancellation fees. Cancel from your account dashboard at any time. Your access continues through the end of your billing period.'}
+];
+var faqList=document.getElementById('faq-list');
+faqs.forEach(function(f,i){
+  var el=document.createElement('div');
+  el.className='faq-item';
+  el.innerHTML='<button class="faq-q" onclick="toggleFaq('+i+')"><span>'+f.q+'</span><span class="icon" id="faq-icon-'+i+'">+</span></button>'+
+    '<div class="faq-a" id="faq-ans-'+i+'">'+f.a+'</div>';
+  faqList.appendChild(el);
+});
+function toggleFaq(i){
+  var ans=document.getElementById('faq-ans-'+i);
+  var icon=document.getElementById('faq-icon-'+i);
+  var open=ans.style.display==='block';
+  document.querySelectorAll('.faq-a').forEach(function(el){el.style.display='none';});
+  document.querySelectorAll('.icon').forEach(function(el){el.textContent='+';el.style.transform='';});
+  if(!open){ans.style.display='block';icon.textContent='×';icon.style.transform='rotate(90deg)';}
+}
+</script>
+</body>
+</html>
