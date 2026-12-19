@@ -335,7 +335,7 @@ body {
   .auth-card { padding: 1.75rem 1.5rem; }
 }
 </style>
-</head>
+<script src="auth-support.js"></script></head>
 <body>
 
 <canvas id="cosmos"></canvas>
@@ -542,6 +542,7 @@ const SB_URL='https://rqytpqaswofdwhmsaykn.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxeXRwcWFzd29mZHdobXNheWtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5MTU5MzksImV4cCI6MjA4ODQ5MTkzOX0.vzsT4oWSxKoWzfDmw7SaCaImA6_SshYwuLA9_nmNHtg';
 const { createClient } = supabase;
 const sb = createClient(SB_URL, SB_KEY);
+EmberAuth.installRecovery(sb);
 
 /* Pre-fill email if passed from landing page */
 window.addEventListener('load', () => {
@@ -553,7 +554,7 @@ window.addEventListener('load', () => {
   }
   // Check if already logged in
   sb.auth.getSession().then(({ data: { session } }) => {
-    if (session) window.location.href = '/app.html';
+    if (session && !EmberAuth.recoveryRequested) window.location.href = '/app.html';
   });
 });
 
@@ -629,7 +630,7 @@ async function handleSignIn() {
   hideAlert();
   setLoading('si-btn', true);
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    const { data, error } = await EmberAuth.request(token=>sb.auth.signInWithPassword({ email, password, options:{captchaToken:token} }));
     if (error) throw error;
     // Small delay to ensure session is written to storage before redirect
     await new Promise(r => setTimeout(r, 300));
@@ -661,10 +662,11 @@ async function handleSignUp() {
     let plan = 'free';
     if (founderKey === 'TMCF-2025-CLJ-EMBER') plan = 'founder';
 
-    const { data, error } = await sb.auth.signUp({
+    const { data, error } = await EmberAuth.request(token=>sb.auth.signUp({
       email,
       password,
       options: {
+        captchaToken:token,
         data: {
           full_name: name,
           plan,
@@ -672,7 +674,7 @@ async function handleSignUp() {
         },
         emailRedirectTo: `${window.location.origin}/app.html`
       }
-    });
+    }));
     if (error) throw error;
 
     // Log email capture
@@ -707,9 +709,9 @@ async function handleReset() {
   hideAlert();
   setLoading('rs-btn', true);
   try {
-    const { error } = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth.html?mode=recovery`
-    });
+    const { error } = await EmberAuth.request(token=>sb.auth.resetPasswordForEmail(email, {
+      captchaToken:token, redirectTo: `${window.location.origin}/auth.html?mode=recovery`
+    }));
     if (error) throw error;
     showAlert(`Reset link sent to ${email}. Check your inbox.`, 'success');
     setLoading('rs-btn', false, 'Send Reset Link →');
